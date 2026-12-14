@@ -86,6 +86,7 @@
       <input id="scale" type="range" min="70" max="240" step="5" value="100" />
     </label>
     <label class="check"><input id="shell" type="checkbox" checked /> Shell <span class="zh">锥面</span></label>
+    <label class="check"><input id="fix" type="checkbox" checked /> Fix center <span class="zh">锁定中心</span></label>
     <label class="check"><input id="prov" type="checkbox" /> Provinces <span class="zh">省界</span></label>
     <span>
       <button type="button" data-view="cone">Cone · 锥体</button>
@@ -198,11 +199,12 @@ const vsSrc = [
   "uniform float uPoint;",
   "uniform vec3 uEye;",
   "uniform vec3 uHub;",
+  "uniform float uFix;",
   "varying vec4 vCol;",
   "void main() {",
   "  vec3 p = aPos;",
   "  float denom = uHub.y - uEye.y;",
-  "  if (abs(denom) > 1.0) {",
+  "  if (uFix > 0.5 && abs(denom) > 1.0) {",
   "    float t = (p.y - uEye.y) / denom;",
   "    vec3 onRay = uEye + t * (uHub - uEye);",
   "    p.x += onRay.x - uHub.x;",
@@ -243,6 +245,7 @@ const uMvp = gl.getUniformLocation(prog, "uMvp");
 const uPoint = gl.getUniformLocation(prog, "uPoint");
 const uEye = gl.getUniformLocation(prog, "uEye");
 const uHub = gl.getUniformLocation(prog, "uHub");
+const uFix = gl.getUniformLocation(prog, "uFix");
 gl.enableVertexAttribArray(0);
 gl.enableVertexAttribArray(1);
 gl.enable(gl.DEPTH_TEST);
@@ -325,6 +328,7 @@ let center = BEIJING;
 let focusYear = NY - 1;
 let gapKm = 220;
 let showShell = true;
+let fixCenter = true;
 let showProv = false;
 let hover = -1;
 let yaw = 0;
@@ -668,6 +672,7 @@ function mul(a, b) {
 }
 let mvp = new Float32Array(16);
 function hubSlide(y) {
+  if (!fixCenter) return [0, 0];
   const eye = eyePos();
   const denom = -eye[1];
   if (Math.abs(denom) <= 1) return [0, 0];
@@ -824,6 +829,7 @@ function draw() {
   const eye = eyePos();
   gl.uniform3f(uEye, eye[0], eye[1], eye[2]);
   gl.uniform3f(uHub, EAST[center], 0, -NORTH[center]);
+  gl.uniform1f(uFix, fixCenter ? 1 : 0);
   const view = lookAt(eye, target, viewUp());
   const near = Math.max(40, dist * 0.05);
   const far = dist * 14 + 30000;
@@ -1026,6 +1032,7 @@ document.getElementById("scale").addEventListener("input", (e) => {
   draw();
 });
 document.getElementById("shell").addEventListener("change", (e) => { showShell = e.target.checked; dirty = true; draw(); });
+document.getElementById("fix").addEventListener("change", (e) => { fixCenter = e.target.checked; draw(); });
 document.getElementById("prov").addEventListener("change", (e) => { showProv = e.target.checked; dirty = true; draw(); });
 document.querySelectorAll("[data-view]").forEach((btn) => {
   btn.addEventListener("click", () => applyView(btn.dataset.view));
