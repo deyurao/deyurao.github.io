@@ -561,7 +561,7 @@ function paintPanel(year, originX, originY, panelW, panelH, view, alpha) {
 
   drawCityName(center, hx + 7, hy - 6, true);
 
-  if (viewMode === 0) {
+  if (viewMode === 0 && showArrows) {
     for (let i = 0; i < N; i++) {
       if (i === center || !CORE.has(i) || !shown(i)) continue;
       const px = sx(cities[i * 2]), py = sy(cities[i * 2 + 1]);
