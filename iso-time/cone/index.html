@@ -99,8 +99,8 @@
     <div id="legend">
       <div><i style="background:#b7e6d4"></i>2015 on top · 顶层</div>
       <div><i style="background:#f0d7b4"></i>2008 at the bottom · 底层</div>
-      <div>Drag to move. Shift-drag to turn. Scroll to zoom.</div>
-      <div class="zh">拖动平移。按住 Shift 拖动旋转。滚轮缩放。</div>
+      <div>Drag to move. Two fingers rescale and rotate. Scroll to zoom.</div>
+      <div class="zh">拖动平移。双指缩放并旋转。滚轮缩放。</div>
     </div>
   </div>
   <aside id="rank">
@@ -970,9 +970,15 @@ function pinchInfo() {
   const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
   return {
     dist: Math.max(1, Math.hypot(dx, dy)),
+    ang: Math.atan2(dy, dx),
     mx: (pts[0].x + pts[1].x) / 2,
     my: (pts[0].y + pts[1].y) / 2
   };
+}
+function wrapAngle(d) {
+  if (d > Math.PI) return d - Math.PI * 2;
+  if (d < -Math.PI) return d + Math.PI * 2;
+  return d;
 }
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 canvas.addEventListener("pointerdown", (e) => {
@@ -1015,6 +1021,7 @@ canvas.addEventListener("pointermove", (e) => {
     const next = pinchInfo();
     if (pinch) {
       dist = clampDist(dist * (pinch.dist / next.dist));
+      yaw += wrapAngle(next.ang - pinch.ang);
       yaw += (next.mx - pinch.mx) * 0.005;
       pitch = clampPitch(pitch + (next.my - pinch.my) * 0.005);
       markView(null);
@@ -1073,7 +1080,8 @@ canvas.addEventListener("pointerup", endPointer);
 canvas.addEventListener("pointercancel", endPointer);
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
-  dist = clampDist(dist * (e.deltaY > 0 ? 1.09 : 1 / 1.09));
+  if (e.deltaX) yaw += e.deltaX * 0.004;
+  if (e.deltaY) dist = clampDist(dist * (e.deltaY > 0 ? 1.09 : 1 / 1.09));
   markView(null);
   draw();
 }, { passive: false });
