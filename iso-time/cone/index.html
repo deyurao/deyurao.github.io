@@ -82,8 +82,8 @@
     <label>Gap <span class="zh">层距</span><br />
       <input id="gap" type="range" min="0" max="1400" value="220" />
     </label>
-    <label>Scale <span class="zh">比例</span> <span id="scale-label">120%</span><br />
-      <input id="scale" type="range" min="70" max="240" step="5" value="120" />
+    <label>Scale <span class="zh">比例</span> <span id="scale-label">100%</span><br />
+      <input id="scale" type="range" min="70" max="240" step="5" value="100" />
     </label>
     <label class="check"><input id="shell" type="checkbox" checked /> Shell <span class="zh">锥面</span></label>
     <label class="check"><input id="prov" type="checkbox" /> Provinces <span class="zh">省界</span></label>
@@ -144,7 +144,7 @@ const ON = DATA.onmap;
 const BEIJING = DATA.beijing;
 let viewCity = BEIJING;
 for (let i = 0; i < N; i++) if (NAMES[i] === "兰州") viewCity = i;
-let scalePct = 120;
+let scalePct = 100;
 const SCALE_MIN = 70, SCALE_MAX = 240;
 
 function b64bytes(s) {
@@ -703,25 +703,37 @@ function scaleFromDist(nextDist) {
 function fitDist() {
   const a = anchorEN();
   const cE = a[0], cN = a[1];
-  let r = 400;
-  for (let i = 0; i < cur.natE.length; i++) {
-    r = Math.max(r, Math.hypot(cur.natE[i] - cE, cur.natN[i] - cN));
-  }
-  for (let y = 0; y < NY; y++) {
-    const base = y * N;
-    for (let i = 0; i < N; i++) {
-      if (!ON[i] && i !== center) continue;
-      r = Math.max(r, Math.hypot(cur.cityE[base + i] - cE, cur.cityN[base + i] - cN));
-    }
-  }
-  const span = gapKm * (NY - 1);
-  const overhead = pitch > Math.PI / 2 - 0.08;
-  const radius = overhead ? r : Math.hypot(r, span * 0.5);
-  const aspect = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
+  const w = Math.max(canvas.clientWidth, 1), h = Math.max(canvas.clientHeight, 1);
+  const pad = Math.max(18, Math.min(w, h) * 0.05);
+  const fitW = Math.max(w - pad * 2, 1) / w;
+  const fitH = Math.max(h - pad * 2, 1) / h;
   const halfY = Math.tan((40 * Math.PI / 180) / 2);
-  const halfX = halfY * aspect;
-  const pad = overhead ? 0.66 : 1.22;
-  return radius / Math.min(halfX, halfY) * pad;
+  const halfX = halfY * (w / h);
+  const overhead = pitch > Math.PI / 2 - 0.08;
+  if (overhead) {
+    let dist = 500;
+    const use = (e, n, y) => {
+      dist = Math.max(dist, y + Math.abs(e - cE) / (halfX * fitW), y + Math.abs(n - cN) / (halfY * fitH));
+    };
+    for (let layer = 0; layer < NY; layer++) {
+      const y = yearY(layer);
+      const nb = layer * natCount;
+      for (let i = 0; i < natCount; i++) use(cur.natE[nb + i], cur.natN[nb + i], y);
+      const cb = layer * N;
+      for (let i = 0; i < N; i++) {
+        if (!ON[i] && i !== center) continue;
+        use(cur.cityE[cb + i], cur.cityN[cb + i], y);
+      }
+    }
+    return dist;
+  }
+  let halfE = 400, halfN = 400;
+  for (let i = 0; i < cur.natE.length; i++) {
+    halfE = Math.max(halfE, Math.abs(cur.natE[i] - cE));
+    halfN = Math.max(halfN, Math.abs(cur.natN[i] - cN));
+  }
+  const radius = Math.hypot(Math.hypot(halfE, halfN), gapKm * (NY - 1) * 0.5);
+  return radius / (Math.min(halfX, halfY) * Math.min(fitW, fitH));
 }
 function clampDist(value) { return Math.min(90000, Math.max(500, value)); }
 function clampPitch(value) { return Math.min(Math.PI / 2, Math.max(-0.35, value)); }

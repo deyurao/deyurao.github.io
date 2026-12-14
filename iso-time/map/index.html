@@ -372,7 +372,7 @@ function union(a, b) {
   };
 }
 function viewFor(b, w, h) {
-  const pad = 36;
+  const pad = Math.max(18, Math.min(w, h) * 0.05);
   const placed = drawCity[0];
   const ax = placed && viewCity >= 0 ? placed[viewCity * 2] : (b.minX + b.maxX) / 2;
   const ay = placed && viewCity >= 0 ? placed[viewCity * 2 + 1] : (b.minY + b.maxY) / 2;
