@@ -690,7 +690,11 @@ canvas.addEventListener("pointerdown", (e) => {
 });
 canvas.addEventListener("pointermove", (e) => {
   if (!pointers.has(e.pointerId)) {
-    if (e.pointerType !== "touch" && pointers.size === 0 && panX === 0 && panY === 0) pointerAt(e);
+    if (e.pointerType !== "touch" && pointers.size === 0) {
+      const rect = canvas.getBoundingClientRect();
+      const hit = pick(e.clientX - rect.left, e.clientY - rect.top);
+      canvas.style.cursor = hit >= 0 && hit !== center ? "pointer" : "grab";
+    }
     return;
   }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
