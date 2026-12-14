@@ -6,44 +6,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Iso-Time Map, Passenger Transportation by Land · 等时图，陆路客运</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #f6f3ec; color: #3e4a55;
+  html, body { margin: 0; height: 100%; background: #161b22; color: #d5dbe2;
     font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "SimHei", sans-serif; }
   body { display: flex; flex-direction: column; }
   header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; padding: 12px 18px 8px; }
   .title { flex: 1 1 280px; }
-  h1 { margin: 0; font-size: 18px; font-weight: 600; color: #2c3844; }
-  p { margin: 4px 0 0; font-size: 13px; color: #4e5c68; line-height: 1.35; }
-  .zh { color: #8a96a2; }
+  h1 { margin: 0; font-size: 18px; font-weight: 600; color: #f2f4f6; }
+  p { margin: 4px 0 0; font-size: 13px; color: #b7c0c8; line-height: 1.35; }
+  .zh { color: #8b97a3; }
   .tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-  label { font-size: 13px; color: #2c3844; }
+  label { font-size: 13px; color: #d5dbe2; }
   label .zh { margin-left: 4px; }
   .check { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 6px; }
-  .check input { margin: 0; }
-  select, button { font: inherit; font-size: 13px; color: #2c3844; background: #fff;
-    border: 1px solid #d9d0c4; border-radius: 6px; padding: 6px 10px; }
+  .check input { margin: 0; accent-color: #f0d7b4; }
+  select, button { font: inherit; font-size: 13px; color: #e8edf2; background: #1c222a;
+    border: 1px solid #3a4450; border-radius: 6px; padding: 6px 10px; }
   select { max-width: 360px; }
   button { cursor: pointer; }
-  .zoom { display: inline-flex; align-items: stretch; border: 1px solid #d9d0c4; border-radius: 6px; overflow: hidden; background: #fff; }
-  .zoom button { border: 0; border-radius: 0; width: 32px; padding: 6px 0; background: #fff; }
-  .zoom button + button { border-left: 1px solid #d9d0c4; }
-  #zoom-reset { width: auto; min-width: 52px; padding: 6px 8px; color: #5c6b78; }
-  #status { color: #8d5a52; margin: 0; }
+  .zoom { display: inline-flex; align-items: stretch; border: 1px solid #3a4450; border-radius: 6px; overflow: hidden; background: #1c222a; }
+  .zoom button { border: 0; border-radius: 0; width: 32px; padding: 6px 0; background: #1c222a; color: #e8edf2; }
+  .zoom button + button { border-left: 1px solid #3a4450; }
+  #zoom-reset { width: auto; min-width: 52px; padding: 6px 8px; color: #b7c0c8; }
+  #status { color: #f0d7b4; margin: 0; }
   #status .zh { display: block; margin-top: 2px; }
-  #c { flex: 1; width: 100%; min-height: 280px; min-width: 0; display: block; cursor: grab; touch-action: none; }
+  #c { flex: 1; width: 100%; min-height: 280px; min-width: 0; display: block; cursor: grab; touch-action: none; background: #141a22; }
   #stage { flex: 1; display: flex; min-height: 0; }
-  #rank { width: 228px; flex: none; overflow: auto; padding: 12px 12px 16px; border-left: 1px solid #e6dfd4; background: #fbf9f4; }
-  #rank h2 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; color: #2c3844; }
+  #rank { width: 228px; flex: none; overflow: auto; padding: 12px 12px 16px; border-left: 1px solid #2a313a; background: #1a212b; }
+  #rank h2 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; color: #f2f4f6; }
   #rank ol { list-style: none; margin: 10px 0 0; padding: 0; }
-  #rank li { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid #efe8dc; cursor: pointer; font-size: 13px; }
-  #rank li:hover { color: #1f7a4d; }
+  #rank li { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid #2a313a; cursor: pointer; font-size: 13px; }
+  #rank li:hover { color: #b7e6d4; }
   #rank .who { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
   #rank .who .zh { display: block; font-size: 11px; }
-  #rank .pct { color: #1f7a4d; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #rank .hrs { color: #8a96a2; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #rank .empty { cursor: default; color: #8a96a2; }
+  #rank .pct { color: #b7e6d4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #rank .hrs { color: #8b97a3; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #rank .empty { cursor: default; color: #8b97a3; }
   @media (max-width: 800px) {
     #stage { flex-direction: column; }
-    #rank { width: auto; max-height: 280px; border-left: 0; border-top: 1px solid #e6dfd4; }
+    #rank { width: auto; max-height: 280px; border-left: 0; border-top: 1px solid #2a313a; }
   }
 </style>
 </head>
@@ -377,8 +377,8 @@ function strokeRings(originX, originY, panelW, panelH, view, alpha) {
   ctx.clip();
   const cx = originX + view.ox + X[center] * view.scale;
   const cy = originY + view.oy - Y[center] * view.scale;
-  ctx.strokeStyle = "rgba(176, 168, 156, " + (0.55 * alpha) + ")";
-  ctx.fillStyle = "rgba(138, 132, 124, " + (0.8 * alpha) + ")";
+  ctx.strokeStyle = "rgba(168, 184, 198, " + (0.38 * alpha) + ")";
+  ctx.fillStyle = "rgba(198, 210, 220, " + (0.72 * alpha) + ")";
   ctx.lineWidth = 1;
   ctx.setLineDash([3, 4]);
   ctx.font = "11px Microsoft YaHei, sans-serif";
@@ -412,9 +412,9 @@ function tripChange(i) {
   return h1 - h0;
 }
 function changeColor(delta) {
-  if (delta < -0.05) return "#1f7a4d";
-  if (delta > 0.05) return "#a14b40";
-  return "#6d645c";
+  if (delta < -0.05) return "#8fd4b4";
+  if (delta > 0.05) return "#e7a097";
+  return "#9aa6b2";
 }
 function formatChange(delta) {
   if (Math.abs(delta) < 0.05) return "0 h";
@@ -445,16 +445,16 @@ function drawArrow(x0, y0, x1, y1, color) {
 }
 function drawCityName(i, x, y, primary) {
   ctx.textAlign = "left";
-  ctx.strokeStyle = "rgba(246, 243, 236, 0.92)";
+  ctx.strokeStyle = "rgba(18, 22, 28, 0.92)";
   ctx.textBaseline = "bottom";
   ctx.lineWidth = primary ? 3 : 2.5;
   ctx.font = (primary ? 12 : 10) + "px Microsoft YaHei, sans-serif";
-  ctx.fillStyle = primary ? "#1a1a1a" : "#3e4a55";
+  ctx.fillStyle = primary ? "#f7f1e8" : "#e6edf3";
   ctx.strokeText(EN[i], x, y);
   ctx.fillText(EN[i], x, y);
   ctx.textBaseline = "top";
   ctx.font = (primary ? 10 : 9) + "px Microsoft YaHei, sans-serif";
-  ctx.fillStyle = "#8a96a2";
+  ctx.fillStyle = "#9aa8b5";
   ctx.strokeText(NAMES[i], x, y + 1);
   ctx.fillText(NAMES[i], x, y + 1);
 }
@@ -479,8 +479,11 @@ function paintPanel(year, originX, originY, panelW, panelH, view, alpha) {
       for (let p = a + 1; p < b; p++) ctx.lineTo(sx(drawNat[p * 2]), sy(drawNat[p * 2 + 1]));
       ctx.closePath();
     }
-    ctx.fillStyle = "rgba(96, 102, 108, " + (0.16 * alpha) + ")";
+    ctx.fillStyle = "rgba(148, 170, 190, " + (0.72 * alpha) + ")";
     ctx.fill();
+    ctx.strokeStyle = "rgba(226, 234, 240, " + (0.8 * alpha) + ")";
+    ctx.lineWidth = 1.15;
+    ctx.stroke();
   }
 
   strokeRings(originX, originY, panelW, panelH, view, alpha);
@@ -492,7 +495,7 @@ function paintPanel(year, originX, originY, panelW, panelH, view, alpha) {
       ctx.beginPath();
       ctx.moveTo(hx, hy);
       ctx.lineTo(px, py);
-      ctx.strokeStyle = "rgba(170, 176, 184, 0.85)";
+      ctx.strokeStyle = "rgba(150, 166, 182, 0.38)";
       ctx.lineWidth = 1;
       ctx.setLineDash([]);
       ctx.stroke();
@@ -505,7 +508,7 @@ function paintPanel(year, originX, originY, panelW, panelH, view, alpha) {
       const x0 = sx(cities[i * 2]), y0 = sy(cities[i * 2 + 1]);
       const x1 = sx(later[i * 2]), y1 = sy(later[i * 2 + 1]);
       const delta = tripChange(i);
-      const color = delta === null ? "#6d645c" : changeColor(delta);
+      const color = delta === null ? "#9aa6b2" : changeColor(delta);
       drawArrow(x0, y0, x1, y1, color);
     }
   }
@@ -515,7 +518,9 @@ function paintPanel(year, originX, originY, panelW, panelH, view, alpha) {
     const px = sx(placed[i * 2]), py = sy(placed[i * 2 + 1]);
     ctx.beginPath();
     ctx.arc(px, py, 2.4, 0, Math.PI * 2);
-    ctx.strokeStyle = "#5c6e80";
+    ctx.fillStyle = "#24303a";
+    ctx.fill();
+    ctx.strokeStyle = "#c5d2de";
     ctx.lineWidth = 1.2;
     ctx.stroke();
     if (viewMode === 0 || !showArrows) continue;
@@ -529,7 +534,7 @@ function paintPanel(year, originX, originY, panelW, panelH, view, alpha) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(246, 243, 236, 0.92)";
+    ctx.strokeStyle = "rgba(18, 22, 28, 0.92)";
     ctx.fillStyle = changeColor(delta);
     ctx.strokeText(formatChange(delta), lx, ly);
     ctx.fillText(formatChange(delta), lx, ly);
@@ -537,7 +542,9 @@ function paintPanel(year, originX, originY, panelW, panelH, view, alpha) {
 
   ctx.beginPath();
   ctx.arc(hx, hy, 3.6, 0, Math.PI * 2);
-  ctx.strokeStyle = "#111111";
+  ctx.fillStyle = "#f7f1e8";
+  ctx.fill();
+  ctx.strokeStyle = "#f0d7b4";
   ctx.lineWidth = 1.8;
   ctx.stroke();
 
@@ -553,7 +560,7 @@ function paintPanel(year, originX, originY, panelW, panelH, view, alpha) {
 
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillStyle = "#2c3844";
+  ctx.fillStyle = "#f2f4f6";
   ctx.font = "13px Microsoft YaHei, sans-serif";
   const viewNames = [
     ["2008", "2008"],
@@ -561,22 +568,22 @@ function paintPanel(year, originX, originY, panelW, panelH, view, alpha) {
     ["2015 with high-speed rail", "2015 含高铁"]
   ];
   ctx.fillText(viewNames[viewMode][0], originX + 12, originY + 8);
-  ctx.fillStyle = "#7d8b98";
+  ctx.fillStyle = "#8b97a3";
   ctx.font = "11px Microsoft YaHei, sans-serif";
   ctx.fillText(viewNames[viewMode][1], originX + 12, originY + 26);
   if (viewMode !== 0 && showArrows) {
-    ctx.fillStyle = "#1f7a4d";
+    ctx.fillStyle = "#b7e6d4";
     ctx.font = "12px Microsoft YaHei, sans-serif";
     ctx.fillText("Arrow: 2008 → 2015", originX + 12, originY + 48);
-    ctx.fillStyle = "#7d8b98";
+    ctx.fillStyle = "#8b97a3";
     ctx.font = "11px Microsoft YaHei, sans-serif";
     ctx.fillText("箭头从 2008 指向 2015", originX + 12, originY + 64);
   }
   if (viewMode !== 0 && showArrows) {
-    ctx.fillStyle = "#1f7a4d";
+    ctx.fillStyle = "#b7e6d4";
     ctx.font = "12px Microsoft YaHei, sans-serif";
     ctx.fillText("− shorter since 2008", originX + 12, originY + 82);
-    ctx.fillStyle = "#7d8b98";
+    ctx.fillStyle = "#8b97a3";
     ctx.font = "11px Microsoft YaHei, sans-serif";
     ctx.fillText("− 表示比 2008 年更快", originX + 12, originY + 98);
   }
