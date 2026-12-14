@@ -70,7 +70,7 @@
     <label>Zoom <span class="zh">缩放</span><br />
       <span class="zoom">
         <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
-        <button id="zoom-reset" type="button">300%</button>
+        <button id="zoom-reset" type="button">100%</button>
         <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
       </span>
     </label>
@@ -151,7 +151,12 @@ let natEnd = null;
 let drawCity = [null, null];
 let drawNat = null;
 let view = null;
-let zoom = 3;
+let zoom = 1;
+let viewXi = -1, viewCheng = -1;
+for (let i = 0; i < N; i++) {
+  if (NAMES[i] === "西安") viewXi = i;
+  if (NAMES[i] === "成都") viewCheng = i;
+}
 let panX = 0, panY = 0;
 const citySelect = document.getElementById("city");
 const viewSelect = document.getElementById("view");
@@ -361,13 +366,19 @@ function union(a, b) {
   };
 }
 function viewFor(b, w, h) {
-  const pad = 28;
-  const cx = X[center], cy = Y[center];
-  const halfW = Math.max(cx - b.minX, b.maxX - cx, 1);
-  const halfH = Math.max(cy - b.minY, b.maxY - cy, 1);
+  const pad = 36;
+  const placed = drawCity[0];
+  const ax = placed && viewXi >= 0 && viewCheng >= 0
+    ? (placed[viewXi * 2] + placed[viewCheng * 2]) / 2
+    : (b.minX + b.maxX) / 2;
+  const ay = placed && viewXi >= 0 && viewCheng >= 0
+    ? (placed[viewXi * 2 + 1] + placed[viewCheng * 2 + 1]) / 2
+    : (b.minY + b.maxY) / 2;
+  const halfW = Math.max(ax - b.minX, b.maxX - ax, 1);
+  const halfH = Math.max(ay - b.minY, b.maxY - ay, 1);
   const base = Math.min((w - pad * 2) / (2 * halfW), (h - pad * 2) / (2 * halfH));
   const scale = base * zoom;
-  return { scale: scale, ox: w / 2 - cx * scale, oy: h / 2 + cy * scale };
+  return { scale: scale, ox: w / 2 - ax * scale, oy: h / 2 + ay * scale };
 }
 
 function strokeRings(originX, originY, panelW, panelH, view, alpha) {
