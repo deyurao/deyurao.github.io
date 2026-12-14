@@ -67,6 +67,7 @@
       </select>
     </label>
     <label class="check"><input id="arrows" type="checkbox" checked /> Arrows <span class="zh">箭头</span></label>
+    <label class="check"><input id="names" type="checkbox" /> Names <span class="zh">地名</span></label>
     <label>Zoom <span class="zh">缩放</span><br />
       <span class="zoom">
         <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
@@ -111,6 +112,7 @@ const ALL = [b64f32(DATA.h2008), b64f32(DATA.h2015)];
 const ROAD = [b64f32(DATA.r2008), b64f32(DATA.r2015)];
 let viewMode = 0;
 let showArrows = true;
+let showNames = false;
 function hoursOf(slot) {
   if (slot === 0) return ALL[0];
   if (viewMode === 1) return ROAD[1];
@@ -596,7 +598,7 @@ function paintPanel(year, originX, originY, panelW, panelH, view, alpha) {
 
   drawCityName(center, hx + 7, hy - 6, true);
 
-  if (viewMode === 0 && showArrows) {
+  if (viewMode === 0 && showArrows && showNames) {
     for (let i = 0; i < N; i++) {
       if (i === center || !CORE.has(i) || !shown(i)) continue;
       const label = place(cities[i * 2], cities[i * 2 + 1]);
@@ -804,6 +806,10 @@ viewSelect.value = String(viewMode);
 viewSelect.addEventListener("change", () => setView(Number(viewSelect.value)));
 document.getElementById("arrows").addEventListener("change", (e) => {
   showArrows = e.target.checked;
+  render();
+});
+document.getElementById("names").addEventListener("change", (e) => {
+  showNames = e.target.checked;
   render();
 });
 document.getElementById("home").addEventListener("click", () => setCenter(DATA.beijing));
