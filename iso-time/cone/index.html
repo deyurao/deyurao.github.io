@@ -79,7 +79,7 @@
       </select>
     </label>
     <label>Gap <span class="zh">层距</span><br />
-      <input id="gap" type="range" min="220" max="1400" value="640" />
+      <input id="gap" type="range" min="220" max="1400" value="220" />
     </label>
     <label class="check"><input id="shell" type="checkbox" /> Shell <span class="zh">锥面</span></label>
     <label class="check"><input id="prov" type="checkbox" /> Provinces <span class="zh">省界</span></label>
@@ -99,7 +99,8 @@
     <div id="legend">
       <div><i style="background:#b7e6d4"></i>2015 on top · 顶层</div>
       <div><i style="background:#f0d7b4"></i>2008 at the bottom · 底层</div>
-      <div>Drag to turn. Right-drag to move. Scroll to zoom.</div>
+      <div>Drag to move. Shift-drag to turn. Scroll to zoom.</div>
+      <div class="zh">拖动平移。按住 Shift 拖动旋转。滚轮缩放。</div>
     </div>
   </div>
   <aside id="rank">
@@ -298,8 +299,8 @@ function layerA(y) {
 }
 
 let center = BEIJING;
-let focusYear = -1;
-let gapKm = 640;
+let focusYear = NY - 1;
+let gapKm = 220;
 let showShell = false;
 let showProv = false;
 let hover = -1;
@@ -682,7 +683,8 @@ function fitDist() {
   const aspect = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
   const halfY = Math.tan((40 * Math.PI / 180) / 2);
   const halfX = halfY * aspect;
-  return radius / Math.min(halfX, halfY) * 1.22;
+  const pad = overhead ? 0.66 : 1.22;
+  return radius / Math.min(halfX, halfY) * pad;
 }
 function clampDist(value) { return Math.min(90000, Math.max(500, value)); }
 function clampPitch(value) { return Math.min(Math.PI / 2, Math.max(-0.35, value)); }
@@ -935,6 +937,7 @@ for (let y = 0; y < NY; y++) {
   opt.textContent = String(YEARS[y]);
   focusSelect.appendChild(opt);
 }
+focusSelect.value = String(NY - 1);
 citySelect.addEventListener("change", () => setCenter(Number(citySelect.value)));
 focusSelect.addEventListener("change", () => {
   focusYear = Number(focusSelect.value);
@@ -977,7 +980,7 @@ canvas.addEventListener("pointerdown", (e) => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   dragging = true;
   if (pointers.size === 1) {
-    drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, pan: e.button === 1 || e.button === 2 || e.shiftKey };
+    drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, pan: e.button !== 2 && !e.shiftKey };
     pinch = null;
   } else {
     pinch = pinchInfo();
