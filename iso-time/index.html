@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Iso-Time · 等时</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #121418; color: #d5dbe2;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "SimHei", sans-serif; }
+  header { height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 16px;
+    padding: 0 16px; border-bottom: 1px solid #2a313a; }
+  h1 { margin: 0; font-size: 15px; font-weight: 600; color: #f2f4f6; }
+  h1 .zh { color: #8b97a3; font-weight: 400; margin-left: 8px; }
+  .switch { display: inline-flex; border: 1px solid #3a4450; border-radius: 8px; overflow: hidden; }
+  .switch button { font: inherit; font-size: 13px; color: #d5dbe2; background: transparent;
+    border: 0; padding: 6px 16px; cursor: pointer; }
+  .switch button.on { background: #24303a; color: #f7f1e8; font-weight: 600; }
+  iframe { display: none; width: 100%; height: calc(100% - 48px); border: 0; background: #121418; }
+  iframe.on { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Iso-Time<span class="zh">等时</span></h1>
+  <div class="switch" role="tablist">
+    <button type="button" id="show-2d" role="tab">2D · 平面</button>
+    <button type="button" id="show-3d" role="tab">3D · 锥体</button>
+  </div>
+</header>
+<iframe id="frame-2d" title="2D map" src="map/"></iframe>
+<iframe id="frame-3d" title="3D cone" src="cone/"></iframe>
+<script>
+const frame2 = document.getElementById("frame-2d");
+const frame3 = document.getElementById("frame-3d");
+const btn2 = document.getElementById("show-2d");
+const btn3 = document.getElementById("show-3d");
+function show(which) {
+  const three = which === "3d";
+  frame2.classList.toggle("on", !three);
+  frame3.classList.toggle("on", three);
+  btn2.classList.toggle("on", !three);
+  btn3.classList.toggle("on", three);
+  btn2.setAttribute("aria-selected", String(!three));
+  btn3.setAttribute("aria-selected", String(three));
+  const hash = three ? "#3d" : "#2d";
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+}
+btn2.addEventListener("click", () => show("2d"));
+btn3.addEventListener("click", () => show("3d"));
+show(/3d/i.test(location.hash) ? "3d" : "2d");
+</script>
+</body>
+</html>
