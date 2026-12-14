@@ -9,11 +9,13 @@
   html, body { margin: 0; height: 100%; background: #161b22; color: #d5dbe2;
     font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "SimHei", sans-serif; }
   body { display: flex; flex-direction: column; }
-  header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; padding: 12px 18px 8px; }
+  header { display: flex; flex-direction: column; gap: 6px; padding: 10px 18px 8px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: flex-end; }
   .title { flex: 1 1 280px; }
   h1 { margin: 0; font-size: 18px; font-weight: 600; color: #f2f4f6; }
-  p { margin: 4px 0 0; font-size: 13px; color: #b7c0c8; line-height: 1.35; }
+  p { margin: 0; font-size: 13px; color: #b7c0c8; line-height: 1.35; }
   .zh { color: #8b97a3; }
+  .note { width: 100%; }
   .tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
   label { font-size: 13px; color: #d5dbe2; }
   label .zh { margin-left: 4px; }
@@ -49,11 +51,10 @@
 </head>
 <body>
 <header>
+  <div class="bar">
   <div class="title">
     <h1>Iso-Time Map, Passenger Transportation by Land</h1>
     <p class="zh">等时图，陆路客运</p>
-    <p>Choose 2008, 2015 with or without high-speed rail. For continental China. Land transport includes car, conventional rail, and high-speed rail. Direction is a fixed straight line; distance here represents the shortest time. 5 hour per ring. The outline follows the six nearest marked cities, weighted by distance squared. The 2015 maps draw an arrow from that city’s 2008 place and the change in hours. Drag to move the map. Two fingers rescale and rotate it.</p>
-    <p class="zh">可选 2008，或 2015 含高铁、不含高铁。范围是中国大陆。陆路包括公路、普通铁路和高速铁路。方向沿直线不变，距离表示最短时间。每环 5 小时。边界跟着最近的六个大城市走，按距离平方加权。2015 图从该城市的 2008 年位置画出箭头和时间变化。拖动可平移地图。双指可缩放并旋转。</p>
   </div>
   <div class="tools">
     <label>City <span class="zh">城市</span><br />
@@ -78,6 +79,9 @@
     <button id="home" type="button">Beijing · 北京</button>
     <div id="status"><div id="status-en"></div><div id="status-zh" class="zh"></div></div>
   </div>
+  </div>
+  <p class="note">Continental China. Distance is shortest land time, 5 hours a ring. Drag to move. Two fingers rescale and rotate.</p>
+  <p class="note zh">中国大陆。距离是最短陆路时间，每环 5 小时。拖动平移。双指缩放并旋转。</p>
 </header>
 <div id="stage">
 <canvas id="c"></canvas>
@@ -155,10 +159,9 @@ let drawNat = null;
 let view = null;
 let zoom = 1;
 let spin = 0;
-let viewXi = -1, viewCheng = -1;
+let viewCity = -1;
 for (let i = 0; i < N; i++) {
-  if (NAMES[i] === "西安") viewXi = i;
-  if (NAMES[i] === "成都") viewCheng = i;
+  if (NAMES[i] === "兰州") viewCity = i;
 }
 let panX = 0, panY = 0;
 const citySelect = document.getElementById("city");
@@ -371,12 +374,8 @@ function union(a, b) {
 function viewFor(b, w, h) {
   const pad = 36;
   const placed = drawCity[0];
-  const ax = placed && viewXi >= 0 && viewCheng >= 0
-    ? (placed[viewXi * 2] + placed[viewCheng * 2]) / 2
-    : (b.minX + b.maxX) / 2;
-  const ay = placed && viewXi >= 0 && viewCheng >= 0
-    ? (placed[viewXi * 2 + 1] + placed[viewCheng * 2 + 1]) / 2
-    : (b.minY + b.maxY) / 2;
+  const ax = placed && viewCity >= 0 ? placed[viewCity * 2] : (b.minX + b.maxX) / 2;
+  const ay = placed && viewCity >= 0 ? placed[viewCity * 2 + 1] : (b.minY + b.maxY) / 2;
   const halfW = Math.max(ax - b.minX, b.maxX - ax, 1);
   const halfH = Math.max(ay - b.minY, b.maxY - ay, 1);
   const base = Math.min((w - pad * 2) / (2 * halfW), (h - pad * 2) / (2 * halfH));

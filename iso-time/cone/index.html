@@ -9,11 +9,13 @@
   html, body { margin: 0; height: 100%; background: #121418; color: #d5dbe2;
     font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "SimHei", sans-serif; }
   body { display: flex; flex-direction: column; user-select: none; }
-  header { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: flex-end; padding: 12px 18px 8px; }
-  .title { flex: 1 1 320px; }
+  header { display: flex; flex-direction: column; gap: 6px; padding: 10px 18px 8px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: flex-end; }
+  .title { flex: 1 1 280px; }
   h1 { margin: 0; font-size: 18px; font-weight: 600; color: #f2f4f6; }
-  p { margin: 4px 0 0; font-size: 13px; color: #b7c0c8; line-height: 1.35; }
+  p { margin: 0; font-size: 13px; color: #b7c0c8; line-height: 1.35; }
   .zh { color: #8b97a3; }
+  .note { width: 100%; }
   .tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
   label { font-size: 13px; color: #d5dbe2; }
   label .zh { margin-left: 4px; }
@@ -63,11 +65,10 @@
 </head>
 <body>
 <header>
+  <div class="bar">
   <div class="title">
     <h1>Iso-Time Cone, 2008–2015</h1>
     <p class="zh">等时锥，2008–2015</p>
-    <p>2015 is the top layer and 2008 is the bottom. For continental China. Distance from the center is the shortest land time that year, 100 km to an hour, the same on every layer. The country pulls inward where trips got faster, mostly in a few steps as high-speed lines opened, so the stack narrows into a cone. The outline follows the six nearest marked cities, weighted by distance squared. The west stays long.</p>
-    <p class="zh">2015 在顶层，2008 在底层。范围是中国大陆。离中心的距离是该年最短陆路时间，每一层都是 100 公里为一小时。变快的地方向中心收拢，多半是高铁开通时的几步，叠层就收成锥体。边界跟着最近的六个大城市走，按距离平方加权。西部仍然远。</p>
   </div>
   <div class="tools">
     <label>City <span class="zh">城市</span><br />
@@ -81,6 +82,9 @@
     <label>Gap <span class="zh">层距</span><br />
       <input id="gap" type="range" min="220" max="1400" value="220" />
     </label>
+    <label>Scale <span class="zh">比例</span> <span id="scale-label">120%</span><br />
+      <input id="scale" type="range" min="70" max="240" step="5" value="120" />
+    </label>
     <label class="check"><input id="shell" type="checkbox" /> Shell <span class="zh">锥面</span></label>
     <label class="check"><input id="prov" type="checkbox" /> Provinces <span class="zh">省界</span></label>
     <span>
@@ -91,6 +95,9 @@
     <button id="home" type="button">Beijing · 北京</button>
     <div id="status"><div id="status-en"></div><div id="status-zh" class="zh"></div></div>
   </div>
+  </div>
+  <p class="note">2015 on top, 2008 below. Continental China, 100 km to an hour. Drag to move. Two fingers rescale and rotate.</p>
+  <p class="note zh">2015 在上，2008 在下。中国大陆，100 公里为一小时。拖动平移。双指缩放并旋转。</p>
 </header>
 <div id="stage">
   <div id="view">
@@ -135,6 +142,10 @@ const LABELS = DATA.labels;
 const CORE = new Set(LABELS);
 const ON = DATA.onmap;
 const BEIJING = DATA.beijing;
+let viewCity = BEIJING;
+for (let i = 0; i < N; i++) if (NAMES[i] === "兰州") viewCity = i;
+let scalePct = 120;
+const SCALE_MIN = 70, SCALE_MAX = 240;
 
 function b64bytes(s) {
   if (!s) return new Uint8Array(0);
@@ -307,7 +318,8 @@ let hover = -1;
 let yaw = 0;
 let pitch = Math.PI / 2;
 let dist = 14000;
-const target = [EAST[center], 0, -NORTH[center]];
+const target = [0, 0, 0];
+const panOff = [0, 0, 0];
 let anim0 = 0;
 let dirty = true;
 let fitted = false;
@@ -667,15 +679,40 @@ function resize() {
   gl.viewport(0, 0, canvas.width, canvas.height);
   return { w: w, h: h, aspect: w / Math.max(h, 1) };
 }
+function anchorEN() {
+  const base = (NY - 1) * N + viewCity;
+  return [cur.cityE[base], cur.cityN[base]];
+}
+function placeTarget() {
+  const a = anchorEN();
+  target[0] = a[0] + panOff[0];
+  target[1] = panOff[1];
+  target[2] = -a[1] + panOff[2];
+}
+function readScale() {
+  const label = document.getElementById("scale-label");
+  const input = document.getElementById("scale");
+  if (label) label.textContent = Math.round(scalePct) + "%";
+  if (input) input.value = String(Math.round(scalePct));
+}
+function scaleFromDist(nextDist) {
+  const fit = Math.max(fitDist(), 1);
+  scalePct = Math.min(SCALE_MAX, Math.max(SCALE_MIN, fit * 100 / nextDist));
+  readScale();
+}
 function fitDist() {
-  const cE = EAST[center], cN = NORTH[center];
+  const a = anchorEN();
+  const cE = a[0], cN = a[1];
   let r = 400;
-  for (let i = 0; i < natCount; i++) {
-    r = Math.max(r, Math.hypot(toPos.natE[i] - cE, toPos.natN[i] - cN));
+  for (let i = 0; i < cur.natE.length; i++) {
+    r = Math.max(r, Math.hypot(cur.natE[i] - cE, cur.natN[i] - cN));
   }
-  for (let i = 0; i < N; i++) {
-    if (!ON[i] && i !== center) continue;
-    r = Math.max(r, Math.hypot(toPos.cityE[i] - cE, toPos.cityN[i] - cN));
+  for (let y = 0; y < NY; y++) {
+    const base = y * N;
+    for (let i = 0; i < N; i++) {
+      if (!ON[i] && i !== center) continue;
+      r = Math.max(r, Math.hypot(cur.cityE[base + i] - cE, cur.cityN[base + i] - cN));
+    }
   }
   const span = gapKm * (NY - 1);
   const overhead = pitch > Math.PI / 2 - 0.08;
@@ -688,11 +725,6 @@ function fitDist() {
 }
 function clampDist(value) { return Math.min(90000, Math.max(500, value)); }
 function clampPitch(value) { return Math.min(Math.PI / 2, Math.max(-0.35, value)); }
-function centerOnCity() {
-  target[0] = EAST[center];
-  target[1] = 0;
-  target[2] = -NORTH[center];
-}
 
 const yearEls = [];
 function tag(className) {
@@ -746,10 +778,9 @@ function draw() {
     buildGeometry();
     dirty = false;
   }
-  if (pitch >= Math.PI / 2 - 1e-3) {
-    pitch = Math.PI / 2;
-    centerOnCity();
-  }
+  if (pitch >= Math.PI / 2 - 1e-3) pitch = Math.PI / 2;
+  placeTarget();
+  dist = clampDist(fitDist() * (100 / scalePct));
   const eye = eyePos();
   const view = lookAt(eye, target, viewUp());
   const near = Math.max(40, dist * 0.05);
@@ -791,8 +822,9 @@ function applyView(name) {
   const preset = VIEWS[name] || VIEWS.cone;
   yaw = preset.yaw;
   pitch = preset.pitch;
-  centerOnCity();
-  dist = fitDist();
+  panOff[0] = panOff[1] = panOff[2] = 0;
+  syncCur();
+  placeTarget();
   markView(name);
   dirty = true;
   draw();
@@ -891,11 +923,7 @@ function setCenter(i) {
   center = i;
   copyPos(toPos, computePositions(center));
   anim0 = performance.now();
-  target[0] = EAST[center];
-  target[1] = 0;
-  target[2] = -NORTH[center];
-  const need = fitDist();
-  if (dist < need) dist = need;
+  panOff[0] = panOff[1] = panOff[2] = 0;
   citySelect.value = String(center);
   hover = -1;
   tip.style.display = "none";
@@ -947,9 +975,12 @@ focusSelect.addEventListener("change", () => {
 });
 document.getElementById("gap").addEventListener("input", (e) => {
   gapKm = Number(e.target.value);
-  const need = fitDist();
-  if (dist < need) dist = need;
   dirty = true;
+  draw();
+});
+document.getElementById("scale").addEventListener("input", (e) => {
+  scalePct = Number(e.target.value);
+  readScale();
   draw();
 });
 document.getElementById("shell").addEventListener("change", (e) => { showShell = e.target.checked; dirty = true; draw(); });
@@ -1020,7 +1051,7 @@ canvas.addEventListener("pointermove", (e) => {
   if (pointers.size >= 2) {
     const next = pinchInfo();
     if (pinch) {
-      dist = clampDist(dist * (pinch.dist / next.dist));
+      scaleFromDist(dist * (pinch.dist / next.dist));
       yaw += wrapAngle(next.ang - pinch.ang);
       yaw += (next.mx - pinch.mx) * 0.005;
       pitch = clampPitch(pitch + (next.my - pinch.my) * 0.005);
@@ -1042,9 +1073,10 @@ canvas.addEventListener("pointermove", (e) => {
     if (Math.hypot(right[0], right[1], right[2]) < 1e-5) right = [1, 0, 0];
     const up = cross(right, f);
     const scale = dist * 0.00115;
-    target[0] += (-right[0] * dx + up[0] * dy) * scale;
-    target[1] += (-right[1] * dx + up[1] * dy) * scale;
-    target[2] += (-right[2] * dx + up[2] * dy) * scale;
+    panOff[0] += (-right[0] * dx + up[0] * dy) * scale;
+    panOff[1] += (-right[1] * dx + up[1] * dy) * scale;
+    panOff[2] += (-right[2] * dx + up[2] * dy) * scale;
+    placeTarget();
   } else {
     yaw += dx * 0.005;
     pitch = clampPitch(pitch + dy * 0.005);
@@ -1081,7 +1113,7 @@ canvas.addEventListener("pointercancel", endPointer);
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
   if (e.deltaX) yaw += e.deltaX * 0.004;
-  if (e.deltaY) dist = clampDist(dist * (e.deltaY > 0 ? 1.09 : 1 / 1.09));
+  if (e.deltaY) scaleFromDist(dist * (e.deltaY > 0 ? 1.09 : 1 / 1.09));
   markView(null);
   draw();
 }, { passive: false });
