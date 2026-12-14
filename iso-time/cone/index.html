@@ -80,12 +80,12 @@
       </select>
     </label>
     <label>Gap <span class="zh">层距</span><br />
-      <input id="gap" type="range" min="220" max="1400" value="220" />
+      <input id="gap" type="range" min="0" max="1400" value="220" />
     </label>
     <label>Scale <span class="zh">比例</span> <span id="scale-label">120%</span><br />
       <input id="scale" type="range" min="70" max="240" step="5" value="120" />
     </label>
-    <label class="check"><input id="shell" type="checkbox" /> Shell <span class="zh">锥面</span></label>
+    <label class="check"><input id="shell" type="checkbox" checked /> Shell <span class="zh">锥面</span></label>
     <label class="check"><input id="prov" type="checkbox" /> Provinces <span class="zh">省界</span></label>
     <span>
       <button type="button" data-view="cone">Cone · 锥体</button>
@@ -96,8 +96,8 @@
     <div id="status"><div id="status-en"></div><div id="status-zh" class="zh"></div></div>
   </div>
   </div>
-  <p class="note">2015 on top, 2008 below. Continental China, 100 km to an hour. Drag to move. Two fingers rescale and rotate.</p>
-  <p class="note zh">2015 在上，2008 在下。中国大陆，100 公里为一小时。拖动平移。双指缩放并旋转。</p>
+  <p class="note">2015 on top, 2008 below. Continental China, 100 km to an hour. Drag to move. Two fingers tilt and turn. Pinch to rescale.</p>
+  <p class="note zh">2015 在上，2008 在下。中国大陆，100 公里为一小时。拖动平移。双指倾斜并转向。捏合缩放。</p>
 </header>
 <div id="stage">
   <div id="view">
@@ -106,8 +106,8 @@
     <div id="legend">
       <div><i style="background:#b7e6d4"></i>2015 on top · 顶层</div>
       <div><i style="background:#f0d7b4"></i>2008 at the bottom · 底层</div>
-      <div>Drag to move. Two fingers rescale and rotate. Scroll to zoom.</div>
-      <div class="zh">拖动平移。双指缩放并旋转。滚轮缩放。</div>
+      <div>Drag to move. Two fingers tilt and turn. Pinch to rescale.</div>
+      <div class="zh">拖动平移。双指倾斜并转向。捏合缩放。</div>
     </div>
   </div>
   <aside id="rank">
@@ -312,7 +312,7 @@ function layerA(y) {
 let center = BEIJING;
 let focusYear = NY - 1;
 let gapKm = 220;
-let showShell = false;
+let showShell = true;
 let showProv = false;
 let hover = -1;
 let yaw = 0;
@@ -1112,8 +1112,13 @@ canvas.addEventListener("pointerup", endPointer);
 canvas.addEventListener("pointercancel", endPointer);
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
-  if (e.deltaX) yaw += e.deltaX * 0.004;
-  if (e.deltaY) scaleFromDist(dist * (e.deltaY > 0 ? 1.09 : 1 / 1.09));
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+  if (e.ctrlKey) {
+    if (e.deltaY) scaleFromDist(dist * (e.deltaY > 0 ? 1.09 : 1 / 1.09));
+  } else {
+    if (e.deltaX) yaw += e.deltaX * unit * 0.004;
+    if (e.deltaY) pitch = clampPitch(pitch + e.deltaY * unit * 0.004);
+  }
   markView(null);
   draw();
 }, { passive: false });
