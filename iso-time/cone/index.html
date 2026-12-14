@@ -196,9 +196,19 @@ const vsSrc = [
   "attribute vec4 aCol;",
   "uniform mat4 uMvp;",
   "uniform float uPoint;",
+  "uniform vec3 uEye;",
+  "uniform vec3 uHub;",
   "varying vec4 vCol;",
   "void main() {",
-  "  vec4 clip = uMvp * vec4(aPos, 1.0);",
+  "  vec3 p = aPos;",
+  "  float denom = uHub.y - uEye.y;",
+  "  if (abs(denom) > 1.0) {",
+  "    float t = (p.y - uEye.y) / denom;",
+  "    vec3 onRay = uEye + t * (uHub - uEye);",
+  "    p.x += onRay.x - uHub.x;",
+  "    p.z += onRay.z - uHub.z;",
+  "  }",
+  "  vec4 clip = uMvp * vec4(p, 1.0);",
   "  gl_Position = clip;",
   "  gl_PointSize = clamp(uPoint * 12000.0 / clip.w, 2.5, 18.0);",
   "  vCol = aCol;",
@@ -231,6 +241,8 @@ if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
 gl.useProgram(prog);
 const uMvp = gl.getUniformLocation(prog, "uMvp");
 const uPoint = gl.getUniformLocation(prog, "uPoint");
+const uEye = gl.getUniformLocation(prog, "uEye");
+const uHub = gl.getUniformLocation(prog, "uHub");
 gl.enableVertexAttribArray(0);
 gl.enableVertexAttribArray(1);
 gl.enable(gl.DEPTH_TEST);
@@ -655,7 +667,23 @@ function mul(a, b) {
   return m;
 }
 let mvp = new Float32Array(16);
-function project(x, y, z) {
+function hubSlide(y) {
+  const eye = eyePos();
+  const denom = -eye[1];
+  if (Math.abs(denom) <= 1) return [0, 0];
+  const t = (y - eye[1]) / denom;
+  const hx = EAST[center], hz = -NORTH[center];
+  return [
+    eye[0] + t * (hx - eye[0]) - hx,
+    eye[2] + t * (hz - eye[2]) - hz
+  ];
+}
+function project(x, y, z, shear) {
+  if (shear !== false) {
+    const slide = hubSlide(y);
+    x += slide[0];
+    z += slide[1];
+  }
   const m = mvp;
   const cx = m[0] * x + m[4] * y + m[8] * z + m[12];
   const cy = m[1] * x + m[5] * y + m[9] * z + m[13];
@@ -732,7 +760,7 @@ function fitDist() {
     halfE = Math.max(halfE, Math.abs(cur.natE[i] - cE));
     halfN = Math.max(halfN, Math.abs(cur.natN[i] - cN));
   }
-  const radius = Math.hypot(Math.hypot(halfE, halfN), gapKm * (NY - 1) * 0.5);
+  const radius = Math.hypot(halfE, halfN);
   return radius / (Math.min(halfX, halfY) * Math.min(fitW, fitH));
 }
 function clampDist(value) { return Math.min(90000, Math.max(500, value)); }
@@ -763,7 +791,7 @@ function updateLabels() {
   let lastLabelY = -999;
   for (let y = 0; y < NY; y++) {
     if (!showYears) { hide(yearEls[y]); continue; }
-    const p = project(EAST[center], yearY(y), -NORTH[center]);
+    const p = project(EAST[center], yearY(y), -NORTH[center], false);
     const crowded = y !== 0 && y !== NY - 1 && p && Math.abs(p.y - lastLabelY) < 13;
     if (!p || crowded) { hide(yearEls[y]); continue; }
     let text = String(YEARS[y]);
@@ -794,6 +822,8 @@ function draw() {
   placeTarget();
   dist = clampDist(fitDist() * (100 / scalePct));
   const eye = eyePos();
+  gl.uniform3f(uEye, eye[0], eye[1], eye[2]);
+  gl.uniform3f(uHub, EAST[center], 0, -NORTH[center]);
   const view = lookAt(eye, target, viewUp());
   const near = Math.max(40, dist * 0.05);
   const far = dist * 14 + 30000;
