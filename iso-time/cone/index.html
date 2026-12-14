@@ -866,10 +866,16 @@ function markView(name) {
   const buttons = document.querySelectorAll("[data-view]");
   for (let i = 0; i < buttons.length; i++) buttons[i].classList.toggle("on", buttons[i].dataset.view === name);
 }
+const VIEW_GAP = { top: 0, cone: 220, side: 220 };
 function applyView(name) {
   const preset = VIEWS[name] || VIEWS.cone;
   yaw = preset.yaw;
   pitch = preset.pitch;
+  if (VIEW_GAP[name] != null) {
+    gapKm = VIEW_GAP[name];
+    const gap = document.getElementById("gap");
+    if (gap) gap.value = String(gapKm);
+  }
   panOff[0] = panOff[1] = panOff[2] = 0;
   syncCur();
   placeTarget();
