@@ -867,6 +867,7 @@ function markView(name) {
   for (let i = 0; i < buttons.length; i++) buttons[i].classList.toggle("on", buttons[i].dataset.view === name);
 }
 const VIEW_GAP = { top: 0, cone: 220, side: 220 };
+const VIEW_FIX = { top: true, cone: false };
 function applyView(name) {
   const preset = VIEWS[name] || VIEWS.cone;
   yaw = preset.yaw;
@@ -875,6 +876,11 @@ function applyView(name) {
     gapKm = VIEW_GAP[name];
     const gap = document.getElementById("gap");
     if (gap) gap.value = String(gapKm);
+  }
+  if (name in VIEW_FIX) {
+    fixCenter = VIEW_FIX[name];
+    const fix = document.getElementById("fix");
+    if (fix) fix.checked = fixCenter;
   }
   panOff[0] = panOff[1] = panOff[2] = 0;
   syncCur();
