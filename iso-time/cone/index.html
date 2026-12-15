@@ -85,7 +85,8 @@
     <label>Scale <span class="zh">比例</span> <span id="scale-label">100%</span><br />
       <input id="scale" type="range" min="70" max="240" step="5" value="100" />
     </label>
-    <label class="check"><input id="shell" type="checkbox" checked /> Shell <span class="zh">锥面</span></label>
+    <label class="check"><input id="shell" type="checkbox" /> Shell <span class="zh">锥面</span></label>
+    <label class="check"><input id="layer" type="checkbox" checked /> Layer <span class="zh">年层</span></label>
     <label class="check"><input id="fix" type="checkbox" checked /> Fix center <span class="zh">锁定中心</span></label>
     <label class="check"><input id="prov" type="checkbox" /> Provinces <span class="zh">省界</span></label>
     <span>
@@ -327,7 +328,8 @@ function layerA(y) {
 let center = BEIJING;
 let focusYear = NY - 1;
 let gapKm = 0;
-let showShell = true;
+let showShell = false;
+let showLayer = true;
 let fixCenter = true;
 let showProv = false;
 let hover = -1;
@@ -586,7 +588,7 @@ function buildGeometry() {
     const a = layerA(y);
     const yy = yearY(y);
     const rgb = yearRGB(y / (NY - 1), 0.95 * a);
-    if (natCount) addLoop(solid, cur.natE, cur.natN, natAt, y, natCount, yy + 8, y === 0 || y === NY - 1 ? 28 : 18, rgb);
+    if (showLayer && natCount) addLoop(solid, cur.natE, cur.natN, natAt, y, natCount, yy + 8, y === 0 || y === NY - 1 ? 28 : 18, rgb);
     points.v(cE, cN, yy + 26, [0.98, 0.96, 0.9, a]);
     if (showProv && provCount) {
       const col = [0.78, 0.82, 0.86, 0.4 * a];
@@ -1044,6 +1046,7 @@ document.getElementById("scale").addEventListener("input", (e) => {
   draw();
 });
 document.getElementById("shell").addEventListener("change", (e) => { showShell = e.target.checked; dirty = true; draw(); });
+document.getElementById("layer").addEventListener("change", (e) => { showLayer = e.target.checked; dirty = true; draw(); });
 document.getElementById("fix").addEventListener("change", (e) => { fixCenter = e.target.checked; draw(); });
 document.getElementById("prov").addEventListener("change", (e) => { showProv = e.target.checked; dirty = true; draw(); });
 document.querySelectorAll("[data-view]").forEach((btn) => {
