@@ -68,7 +68,7 @@
       </select>
     </label>
     <label class="check"><input id="arrows" type="checkbox" checked /> Arrows <span class="zh">箭头</span></label>
-    <label class="check"><input id="names" type="checkbox" /> Names <span class="zh">地名</span></label>
+    <label class="check"><input id="names" type="checkbox" checked /> Names <span class="zh">地名</span></label>
     <label>Zoom <span class="zh">缩放</span><br />
       <span class="zoom">
         <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
@@ -116,7 +116,7 @@ const ALL = [b64f32(DATA.h2008), b64f32(DATA.h2015)];
 const ROAD = [b64f32(DATA.r2008), b64f32(DATA.r2015)];
 let viewMode = 0;
 let showArrows = true;
-let showNames = false;
+let showNames = true;
 function hoursOf(slot) {
   if (slot === 0) return ALL[0];
   if (viewMode === 1) return ROAD[1];
