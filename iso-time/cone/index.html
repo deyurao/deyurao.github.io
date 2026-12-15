@@ -870,6 +870,7 @@ function markView(name) {
 }
 const VIEW_GAP = { top: 0, cone: 700, side: 220 };
 const VIEW_FIX = { top: true, cone: false };
+const VIEW_SHELL = { cone: true };
 function applyView(name) {
   const preset = VIEWS[name] || VIEWS.cone;
   yaw = preset.yaw;
@@ -883,6 +884,11 @@ function applyView(name) {
     fixCenter = VIEW_FIX[name];
     const fix = document.getElementById("fix");
     if (fix) fix.checked = fixCenter;
+  }
+  if (name in VIEW_SHELL) {
+    showShell = VIEW_SHELL[name];
+    const shell = document.getElementById("shell");
+    if (shell) shell.checked = showShell;
   }
   panOff[0] = panOff[1] = panOff[2] = 0;
   syncCur();
