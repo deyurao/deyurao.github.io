@@ -347,7 +347,7 @@ const hash = location.hash;
 const STILL = /still|shot/.test(hash);
 const startView = /side/.test(hash) ? "side" : /cone/.test(hash) ? "cone" : "top";
 const VIEWS = {
-  cone: { yaw: 0.78, pitch: 0.46 },
+  cone: { yaw: Math.PI / 4, pitch: 0.62 },
   top: { yaw: 0.0, pitch: Math.PI / 2 },
   side: { yaw: Math.PI / 2, pitch: Math.PI / 4 }
 };
@@ -868,7 +868,7 @@ function markView(name) {
   const buttons = document.querySelectorAll("[data-view]");
   for (let i = 0; i < buttons.length; i++) buttons[i].classList.toggle("on", buttons[i].dataset.view === name);
 }
-const VIEW_GAP = { top: 0, cone: 220, side: 220 };
+const VIEW_GAP = { top: 0, cone: 700, side: 220 };
 const VIEW_FIX = { top: true, cone: false };
 function applyView(name) {
   const preset = VIEWS[name] || VIEWS.cone;
